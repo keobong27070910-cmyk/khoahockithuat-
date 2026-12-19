@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Định Hướng Môn Lựa Chọn Vào Lớp 10 (GDPT 2018)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2193B0;
+            --secondary: #6DD5ED;
+            --dark: #2c3e50;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--dark);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .topbar a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .topbar h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.15em;
+            margin: 0;
+            color: var(--dark);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
+            max-width: 920px;
+            margin: 24px auto;
+            padding: 0 16px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            padding: 18px;
+            border-radius: 12px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .privacy-note {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            margin-bottom: 14px;
+        }
+
+        .sub-note {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.88em;
+            margin-bottom: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 7px 6px;
+            border: 1px solid #cbd5e1;
+            text-align: center;
+            font-size: 0.92em;
+        }
+
+        th {
+            background-color: #e0f2fe;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .subj-col {
+            text-align: left;
+            font-weight: 600;
+            background-color: #f8fafc;
+            min-width: 185px;
+        }
+
+        .score-input, .status-select {
+            width: 100%;
+            min-width: 70px;
+            height: 34px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+            box-sizing: border-box;
+            font-size: 0.92em;
+            background: #ffffff;
+        }
+
+        .score-input:focus, .status-select:focus {
+            outline: 2px solid var(--primary);
+            border-color: var(--primary);
+        }
+
+        .holland-select {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92em;
+            background: #fff;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            border-radius: 8px;
+            height: 42px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn:hover { opacity: 0.92; }
+
+        .btn-clear { background-color: #dc2626; }
+        .btn-download {
+            background-color: #16a34a;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #excelFile { display: none; }
+
+        label[for="excelFile"] {
+            display: inline-block;
+            background-color: #475569;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .alert-box {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 0.9em;
+            white-space: pre-line;
+        }
+
+        .result-box {
+            margin-top: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            padding: 16px;
+            font-size: 0.93em;
+            line-height: 1.65;
+            white-space: pre-line;
+            word-wrap: break-word;
+            min-height: 120px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 330px;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 14px 16px;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 700px) {
+            .controls-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html"><i class="fas fa-arrow-left"></i> Trang chủ</a>
+        <h1>Tư Vấn Cụm Môn Lựa Chọn Lớp 10 (GDPT 2018)</h1>
+        <span></span>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="privacy-note">
+                <strong>Lưu ý bảo mật (học sinh dưới 18 tuổi):</strong> Không nhập họ tên hay thông tin cá nhân. Điểm số chỉ dùng để tính toán định hướng trên trình duyệt của bạn.
+            </div>
+            <div class="sub-note">
+                <strong>Lưu ý chương trình GDPT 2018:</strong> Ở THCS, điểm KHTN là điểm gộp chung (hoặc nếu có điểm tách từng phân môn Lí/Hóa/Sinh riêng bạn có thể điền bổ sung bên dưới). Hệ thống <strong>không dùng mã khối đại học (A00, B00, A01, D01, C00)</strong> và không suy diễn chênh lệch điểm thập phân nhỏ khi thiếu dữ liệu phân môn riêng.
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Môn học / Hoạt động giáo dục</th>
+                            <th>Lớp 6</th>
+                            <th>Lớp 7</th>
+                            <th>Lớp 8</th>
+                            <th>Lớp 9</th>
+                        </tr>
+                    </thead>
+                    <tbody id="score-tbody"></tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                <div>
+                    <label for="excelFile"><i class="fas fa-file-excel"></i> Chọn file điểm (.xlsx/.csv)</label>
+                    <span id="fileName" style="font-style: italic; color: #64748b; margin-left: 8px; font-size: 0.9em;">Chưa chọn file nào</span>
+                </div>
+                <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                    <label for="holland-group" style="font-size: 0.9em; font-weight: 600;">Xu hướng Holland nổi bật:</label>
+                    <select id="holland-group" class="holland-select">
+                        <option value="">Chưa làm / Chưa rõ</option>
+                        <option value="R">R - Kỹ thuật (thực hành, máy móc, thiết bị)</option>
+                        <option value="I">I - Nghiên cứu (khám phá, phân tích, khoa học)</option>
+                        <option value="A">A - Nghệ thuật (sáng tạo, thiết kế, ngôn ngữ)</option>
+                        <option value="S">S - Xã hội (hỗ trợ, cộng đồng, giáo dục)</option>
+                        <option value="E">E - Quản lý (tổ chức, thuyết phục, kinh doanh)</option>
+                        <option value="C">C - Nghiệp vụ (quy trình, số liệu, tin học/hành chính)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="validation-alert" class="alert-box"></div>
+
+            <div class="controls-grid">
+                <button type="button" class="btn" id="btn-tuvan"><i class="fas fa-compass"></i> Phân tích &amp; tư vấn</button>
+                <button type="button" class="btn btn-clear" id="btn-xoa"><i class="fas fa-trash-alt"></i> Xóa dữ liệu</button>
+                <a href="public/Mau_Bang_Diem_THCS.xlsx" download="Mau_Bang_Diem_THCS.xlsx" class="btn btn-download"><i class="fas fa-download"></i> Tải file mẫu</a>
+            </div>
+
+            <div class="result-box" id="kqtuvan">Nhập điểm các môn từ lớp 6 đến lớp 9 (hoặc tải file Excel mẫu) rồi bấm "Phân tích &amp; tư vấn".</div>
+        </div>
+
+        <div class="card">
+            <div class="chart-container">
+                <canvas id="abilityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="excelFile" accept=".xls,.xlsx,.csv" />
+
+    <footer>
+        <p><strong>Dự án:</strong> Hệ Thống Hỗ Trợ Học Tập &amp; Hướng Nghiệp Thông Minh • <strong>Nhóm tác giả:</strong> Nhóm Nghiên cứu Học sinh</p>
+        <p>Thông tin mang tính tham khảo theo định hướng GDPT 2018; cách sắp xếp cụm môn lựa chọn lớp 10 thực tế tùy theo từng trường THPT (như các trường THPT tại Huế).</p>
+    </footer>
+
+    <script>
+        const SUBJECT_ROWS = [
+            { id: 'van', name: 'Ngữ văn', type: 'score', keyPrefix: 'Van', chartLabel: 'Ngữ văn' },
+            { id: 'toan', name: 'Toán', type: 'score', keyPrefix: 'Toan', chartLabel: 'Toán' },
+            { id: 'anh', name: 'Ngoại ngữ 1', type: 'score', keyPrefix: 'Anh', chartLabel: 'Ngoại ngữ 1' },
+            { id: 'gdcd', name: 'Giáo dục công dân', type: 'score', keyPrefix: 'GDCD', chartLabel: 'GDCD' },
+            { id: 'lsdl', name: 'Lịch sử và Địa lý', type: 'score', keyPrefix: 'LSDL', chartLabel: 'Lịch sử & Địa lý' },
+            { id: 'khtn', name: 'Khoa học tự nhiên (điểm gộp)', type: 'score', keyPrefix: 'KHTN', chartLabel: 'KHTN' },
+            { id: 'khtn_ly', name: '— Phân môn Vật lí (nếu có điểm riêng)', type: 'optional_score', keyPrefix: 'Ly', chartLabel: null },
+            { id: 'khtn_hoa', name: '— Phân môn Hóa học (nếu có điểm riêng)', type: 'optional_score', keyPrefix: 'Hoa', chartLabel: null },
+            { id: 'khtn_sinh', name: '— Phân môn Sinh học (nếu có điểm riêng)', type: 'optional_score', keyPrefix: 'Sinh', chartLabel: null },
+            { id: 'cn', name: 'Công nghệ', type: 'score', keyPrefix: 'CongNghe', chartLabel: 'Công nghệ' },
+            { id: 'th', name: 'Tin học', type: 'score', keyPrefix: 'Tin', chartLabel: 'Tin học' },
+            { id: 'gdpt', name: 'Giáo dục thể chất', type: 'status', keyPrefix: 'GDTC', chartLabel: null },
+            { id: 'nghethuat', name: 'Nghệ thuật', type: 'status', keyPrefix: 'NgheThuat', chartLabel: null },
+            { id: 'hoatdong', name: 'Hoạt động trải nghiệm, hướng nghiệp', type: 'status', keyPrefix: 'HoatDong', chartLabel: null }
+        ];
+
+        const GRADES = [6, 7, 8, 9];
+        const tbody = document.getElementById('score-tbody');
+
+        SUBJECT_ROWS.forEach(row => {
+            const tr = document.createElement('tr');
+            const tdName = document.createElement('td');
+            tdName.className = 'subj-col';
+            tdName.textContent = row.name;
+            tr.appendChild(tdName);
+
+            GRADES.forEach(grade => {
+                const td = document.createElement('td');
+                const inputId = `${row.id}${grade}`;
+                if (row.type === 'status') {
+                    td.innerHTML = `
+                        <select id="${inputId}" class="status-select" data-row="${row.id}" data-grade="${grade}">
+                            <option value="">-- Chọn --</option>
+                            <option value="Đạt">Đạt</option>
+                            <option value="Chưa đạt">Chưa đạt</option>
+                        </select>
+                    `;
+                } else {
+                    td.innerHTML = `
+                        <input type="number" step="0.01" min="0" max="10" id="${inputId}" class="score-input"
+                               data-row="${row.id}" data-type="${row.type}" data-grade="${grade}" placeholder="0 - 10" />
+                    `;
+                }
+                tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+        });
+
+        let selectedFile = null;
+        let abilityChart = null;
+
+        function avgOf(values) {
+            if (!values.length) return null;
+            return values.reduce((a, b) => a + b, 0) / values.length;
+        }
+
+        function fmtScore(val) {
+            return val === null || Number.isNaN(val) ? 'Chưa có' : val.toFixed(2);
+        }
+
+        function readExcelData(file) {
+            if (!file) {
+                alert('Vui lòng chọn một file Excel trước.');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                alert('Chưa tải được thư viện đọc file Excel.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(sheet);
+                    if (!jsonData.length) {
+                        alert('File Excel không có dữ liệu.');
+                        return;
+                    }
+                    const row = jsonData[0];
+                    let filled = 0;
+
+                    SUBJECT_ROWS.forEach(subj => {
+                        GRADES.forEach(g => {
+                            const key = `${subj.keyPrefix}${g}`;
+                            const el = document.getElementById(`${subj.id}${g}`);
+                            if (el && row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
+                                el.value = String(row[key]).trim();
+                                filled++;
+                            }
+                        });
+                    });
+
+                    alert(`Đã đọc thành công ${filled} ô dữ liệu từ file.`);
+                } catch (err) {
+                    alert('Lỗi khi đọc file: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        document.getElementById('excelFile').addEventListener('change', function (e) {
+            selectedFile = e.target.files[0] || null;
+            document.getElementById('fileName').textContent = selectedFile ? selectedFile.name : 'Chưa chọn file nào';
+            if (selectedFile) readExcelData(selectedFile);
+        });
+
+        function updateChart(labels, scores) {
+            const ctx = document.getElementById('abilityChart').getContext('2d');
+            if (abilityChart) abilityChart.destroy();
+
+            abilityChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Điểm trung bình các năm đã nhập (thang 10)',
+                        data: scores,
+                        backgroundColor: 'rgba(33, 147, 176, 0.2)',
+                        borderColor: '#2193B0',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#2193B0'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { stepSize: 2 }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'BIỂU ĐỒ NĂNG LỰC CÁC MÔN TÍNH ĐIỂM (GDPT 2018)'
+                        }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('btn-tuvan').addEventListener('click', function () {
+            const alertBox = document.getElementById('validation-alert');
+            const resultBox = document.getElementById('kqtuvan');
+            const errors = [];
+            const warnings = [];
+            const averages = {};
+
+            SUBJECT_ROWS.forEach(subj => {
+                if (subj.type === 'status') {
+                    const statuses = [];
+                    GRADES.forEach(g => {
+                        const val = document.getElementById(`${subj.id}${g}`).value;
+                        if (!val) {
+                            warnings.push(`${subj.name} (Lớp ${g}) chưa chọn Đạt / Chưa đạt.`);
+                        } else {
+                            statuses.push(val);
+                            if (val === 'Chưa đạt') {
+                                warnings.push(`${subj.name} (Lớp ${g}) ở mức "Chưa đạt", nên lưu ý rèn luyện thêm.`);
+                            }
+                        }
+                    });
+                    averages[subj.id] = statuses;
+                    return;
+                }
+
+                const nums = [];
+                GRADES.forEach(g => {
+                    const raw = document.getElementById(`${subj.id}${g}`).value.trim();
+                    if (raw === '') {
+                        if (subj.type === 'score') {
+                            warnings.push(`${subj.name} (Lớp ${g}) đang để trống (không tính là 0 điểm).`);
+                        }
+                        return;
+                    }
+                    const num = Number(raw);
+                    if (Number.isNaN(num) || num < 0 || num > 10) {
+                        errors.push(`${subj.name} (Lớp ${g}): giá trị "${raw}" không hợp lệ (phải nằm trong khoảng 0 - 10).`);
+                    } else {
+                        nums.push(num);
+                    }
+                });
+
+                averages[subj.id] = avgOf(nums);
+            });
+
+            if (errors.length > 0) {
+                alertBox.style.display = 'block';
+                alertBox.textContent = 'Vui lòng sửa lỗi dữ liệu nhập:\n• ' + errors.join('\n• ');
+                resultBox.textContent = 'Chưa thể phân tích do có dữ liệu điểm không hợp lệ.';
+                return;
+            }
+
+            alertBox.style.display = 'none';
+
+            const chartItems = SUBJECT_ROWS.filter(r => r.chartLabel && averages[r.id] !== null);
+            if (chartItems.length >= 3) {
+                updateChart(
+                    chartItems.map(r => r.chartLabel),
+                    chartItems.map(r => averages[r.id])
+                );
+            } else if (abilityChart) {
+                abilityChart.destroy();
+                abilityChart = null;
+            }
+
+            const van = averages.van;
+            const toan = averages.toan;
+            const anh = averages.anh;
+            const gdcd = averages.gdcd;
+            const lsdl = averages.lsdl;
+            const khtn = averages.khtn;
+            const cn = averages.cn;
+            const tin = averages.th;
+            const ly = averages.khtn_ly;
+            const hoa = averages.khtn_hoa;
+            const sinh = averages.khtn_sinh;
+            const holland = document.getElementById('holland-group').value;
+
+            const scoredEntries = [
+                { label: 'Ngữ văn', val: van },
+                { label: 'Toán', val: toan },
+                { label: 'Ngoại ngữ 1', val: anh },
+                { label: 'GDCD', val: gdcd },
+                { label: 'Lịch sử và Địa lý', val: lsdl },
+                { label: 'KHTN (gộp)', val: khtn },
+                { label: 'Công nghệ', val: cn },
+                { label: 'Tin học', val: tin }
+            ].filter(item => item.val !== null).sort((a, b) => b.val - a.val);
+
+            const hasSeparateSubscores = (ly !== null || hoa !== null || sinh !== null);
+
+            let suggestions = [];
+            if ((toan !== null && toan >= 7.0) && (khtn !== null && khtn >= 7.0)) {
+                if (hasSeparateSubscores) {
+                    const subList = [
+                        ly !== null ? `Vật lí (${ly.toFixed(2)})` : null,
+                        hoa !== null ? `Hóa học (${hoa.toFixed(2)})` : null,
+                        sinh !== null ? `Sinh học (${sinh.toFixed(2)})` : null
+                    ].filter(Boolean).join(', ');
+                    suggestions.push(`• Nhóm môn lựa chọn thiên về Khoa học tự nhiên (các môn ưu tiên theo điểm phân môn đã nhập: ${subList}${tin !== null && tin >= 7.5 ? ', kết hợp Tin học' : ''}).`);
+                } else {
+                    suggestions.push(`• Nhóm môn lựa chọn thiên về Khoa học tự nhiên (Toán, Vật lí, Hóa học, Sinh học, Tin học) — lưu ý: vì KHTN hiện là điểm gộp nên cần cân nhắc thêm sở thích thực tế và xu hướng Holland${holland ? ` (${holland})` : ''} trước khi chọn môn thành phần cụ thể.`);
+                }
+            }
+
+            if ((van !== null && van >= 7.0) && (lsdl !== null && lsdl >= 7.0)) {
+                suggestions.push(`• Nhóm môn lựa chọn thiên về Khoa học xã hội & Ngôn ngữ (Ngữ văn, Lịch sử, Địa lí, Giáo dục kinh tế và pháp luật, Ngoại ngữ).`);
+            }
+
+            if (tin !== null && tin >= 7.5) {
+                suggestions.push(`• Môn Tin học có điểm nổi bật (${tin.toFixed(2)}): nên cân nhắc chọn Tin học (hoặc Công nghệ định hướng Tin học/Công nghiệp) trong cụm môn lựa chọn nếu trường THPT có tổ chức lớp/cụm phù hợp.`);
+            }
+
+            if (cn !== null && cn >= 7.5) {
+                suggestions.push(`• Môn Công nghệ đạt mức tốt (${cn.toFixed(2)}): có thể cân nhắc môn Công nghệ trong cụm môn lựa chọn theo danh mục của trường THPT.`);
+            }
+
+            if (!suggestions.length) {
+                suggestions.push('• Chưa đủ dữ liệu điểm nổi trội (từ 7.0 trở lên) để gợi ý cụm môn ưu tiên. Bạn nên rà soát lại các môn đã nhập hoặc trao đổi với giáo viên chủ nhiệm để chọn cụm môn phù hợp năng lực và khả năng đáp ứng của trường THPT.');
+            }
+
+            const lines = [
+                '=== KẾT QUẢ PHÂN TÍCH ĐỊNH HƯỚNG MÔN LỰA CHỌN LỚP 10 (GDPT 2018) ===',
+                '',
+                '1. Công thức tính:',
+                '• Điểm trung bình từng môn = Trung bình cộng các năm học (Lớp 6–9) có nhập giá trị hợp lệ (bỏ qua ô trống, không quy về 0).',
+                '• Không quy đổi thành mã khối xét tuyển đại học (A00, B00, A01, D01, C00) và không tính chênh lệch thập phân nhỏ khi chỉ có điểm KHTN gộp.',
+                '',
+                '2. Điểm trung bình các môn đã nhập:',
+                `• Ngữ văn: ${fmtScore(van)} | Toán: ${fmtScore(toan)} | Ngoại ngữ 1: ${fmtScore(anh)}`,
+                `• Lịch sử và Địa lý: ${fmtScore(lsdl)} | GDCD: ${fmtScore(gdcd)} | KHTN (gộp): ${fmtScore(khtn)}`,
+                `• Công nghệ: ${fmtScore(cn)} | Tin học: ${fmtScore(tin)}`,
+                hasSeparateSubscores
+                    ? `• Điểm phân môn đã nhập: Lí (${fmtScore(ly)}), Hóa (${fmtScore(hoa)}), Sinh (${fmtScore(sinh)})`
+                    : '• Điểm phân môn Lí / Hóa / Sinh riêng: chưa nhập (chỉ có điểm KHTN gộp).',
+                '',
+                '3. Gợi ý định hướng cụm môn lựa chọn lớp 10:',
+                ...suggestions,
+                '',
+                scoredEntries.length
+                    ? `4. Các môn có điểm trung bình cao nhất hiện tại: ${scoredEntries.slice(0, 3).map(x => `${x.label} (${x.val.toFixed(2)})`).join(', ')}.`
+                    : '4. Chưa có môn tính điểm nào được nhập.',
+                '',
+                warnings.length ? ('5. Lưu ý dữ liệu:\n• ' + warnings.join('\n• ')) : '5. Dữ liệu đầu vào đầy đủ, không có cảnh báo.'
+            ];
+
+            resultBox.textContent = lines.join('\n');
+        });
+
+        document.getElementById('btn-xoa').addEventListener('click', function () {
+            document.querySelectorAll('.score-input').forEach(el => { el.value = ''; });
+            document.querySelectorAll('.status-select').forEach(el => { el.value = ''; });
+            document.getElementById('holland-group').value = '';
+            document.getElementById('validation-alert').style.display = 'none';
+            document.getElementById('kqtuvan').textContent = 'Đã xóa dữ liệu. Hãy nhập điểm mới để phân tích.';
+            document.getElementById('fileName').textContent = 'Chưa chọn file nào';
+            document.getElementById('excelFile').value = '';
+            selectedFile = null;
+            if (abilityChart) {
+                abilityChart.destroy();
+                abilityChart = null;
+            }
+        });
+    </script>
+</body>
+</html>
